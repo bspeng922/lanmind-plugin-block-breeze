@@ -1,5 +1,5 @@
 import { SIZE, SHAPES, clone, cellsOf, dimensions, canPlace, findPlacement, hasMoves, newGame, place, preview, validGame } from './engine.js';
-import { createStorage, saveQueue } from './storage.js';
+import { createStorage, saveProgress } from './storage.js';
 import { t, setLocale, getLocale } from './i18n.js';
 
 const $ = id => document.getElementById(id);
@@ -8,7 +8,7 @@ const tray = $('tray');
 let game, previous = null, best = 0, startingBest = 0;
 let selected = null, hover = null, drag = null, ignoreClickUntil = 0;
 let settings = { sound: false, theme: 'auto' };
-let hostTheme = null, store, save, storageHealthy = true, readable = false;
+let hostTheme = null, save, storageHealthy = true, storageConflict = false;
 let toastTimer, feedbackTimer, audio;
 const scheme = window.matchMedia('(prefers-color-scheme: dark)');
 
@@ -21,13 +21,23 @@ function toast(message) {
 
 function saveStatus(ok) {
   storageHealthy = ok;
-  $('save-status').classList.toggle('failed', !ok);
-  $('save-label').textContent = t(ok ? 'saveOk' : 'saveFail');
+  $('save-status').classList.toggle('failed', !ok || storageConflict);
+  $('save-label').textContent = t(storageConflict ? 'saveConflict' : ok ? 'saveOk' : 'saveFail');
 }
 
-function persist() {
-  if (!readable) return;
-  void save({ schemaVersion: 1, game, previous, best, startingBest, settings }).catch(() => {});
+function persist(change = { game, previous, best, startingBest }) {
+  if (!save) return;
+  void save(change).then(savedBest => {
+    if (savedBest > best) {
+      best = savedBest;
+      render();
+    }
+  }, error => {
+    if (error.message === 'SAVE_CONFLICT') {
+      storageConflict = true;
+      saveStatus(false);
+    }
+  });
 }
 
 function applyTheme() {
@@ -349,8 +359,8 @@ $('confirm-restart').addEventListener('click', restart);
 $('help-button').addEventListener('click', () => { cancelDrag(); $('help-dialog').showModal(); });
 $('close-help').addEventListener('click', () => $('help-dialog').close());
 $('got-it').addEventListener('click', () => $('help-dialog').close());
-$('sound-button').addEventListener('click', () => { settings.sound = !settings.sound; render(); playSound(); persist(); });
-$('theme-button').addEventListener('click', () => { settings.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; applyTheme(); persist(); });
+$('sound-button').addEventListener('click', () => { settings.sound = !settings.sound; render(); playSound(); persist({ settings: { sound: settings.sound } }); });
+$('theme-button').addEventListener('click', () => { settings.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; applyTheme(); persist({ settings: { theme: settings.theme } }); });
 scheme.addEventListener('change', applyTheme);
 window.addEventListener('lanmind:context', event => applyLanguage(event.detail));
 // Brand navigation would discard a browser game before its current write completes.
@@ -361,16 +371,16 @@ async function start() {
   game = newGame();
   try {
     // Accessing localStorage itself can throw in restricted browser contexts.
-    store = createStorage();
-    save = saveQueue(store, saveStatus);
+    const store = createStorage();
     const [stored, context] = await Promise.allSettled([
       store.read(),
       window.LanMind?.context.get() ?? Promise.resolve(null),
     ]);
     if (context.status === 'fulfilled' && context.value) applyLanguage(context.value);
     if (stored.status === 'rejected') throw stored.reason;
-    readable = true;
     const snapshot = stored.value;
+    if (snapshot != null && snapshot.schemaVersion !== 1) throw new Error('STORAGE_UNAVAILABLE');
+    save = saveProgress(store, snapshot, saveStatus);
     if (snapshot?.schemaVersion === 1) {
       best = Number.isSafeInteger(snapshot.best) && snapshot.best >= 0 ? snapshot.best : 0;
       if (validGame(snapshot.game)) {
@@ -384,12 +394,11 @@ async function start() {
     }
   } catch {
     // A failed host read must never overwrite a save that we could not load.
-    readable = false;
+    save = null;
     saveStatus(false);
   }
   applyTheme();
   render();
   $('app').classList.remove('is-loading');
-  if (readable) persist();
 }
 void start();

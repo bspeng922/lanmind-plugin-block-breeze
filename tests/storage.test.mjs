@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createStorage, saveQueue } from '../src/storage.js';
+import { createStorage, saveProgress, saveQueue } from '../src/storage.js';
 
 test('host storage is used exclusively and host errors are surfaced', async () => {
   const calls = [];
@@ -35,4 +35,22 @@ test('queued saves preserve order, snapshot mutable data, and recover after a fa
   await Promise.all([first, second]);
   assert.deepEqual(seen, [1, 2]);
   assert.deepEqual(statuses, [false, true]);
+});
+
+test('stale tabs preserve the current game, merge best scores and save individual settings', async () => {
+  const values = new Map();
+  const local = { getItem: key => values.get(key), setItem: (key, value) => values.set(key, value) };
+  const a = createStorage(null, local);
+  const b = createStorage(null, local);
+  const initial = { schemaVersion: 1, game: { score: 1 }, best: 1, settings: { theme: 'light', sound: false } };
+  await a.write(initial);
+  const saveA = saveProgress(a, initial);
+  const saveB = saveProgress(b, initial);
+  await saveA({ game: { score: 20 }, startingBest: 1, best: 20 });
+  await assert.rejects(saveB({ game: { score: 50 }, startingBest: 1, best: 50 }), /SAVE_CONFLICT/);
+  await Promise.all([saveA({ settings: { theme: 'dark' } }), saveB({ settings: { sound: true } })]);
+  const final = await a.read();
+  assert.equal(final.game.score, 20);
+  assert.equal(final.best, 50);
+  assert.deepEqual(final.settings, { theme: 'dark', sound: true });
 });
