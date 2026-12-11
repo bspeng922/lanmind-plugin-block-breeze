@@ -1,6 +1,6 @@
 {
   "name": "lanmind-plugin-block-breeze",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "description": "Block Breeze · 方块小憩 — an offline block puzzle for LanMind.",

@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "runtime": "web",
   "id": "bspeng922.block-breeze",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": { "zh-CN": "方块小憩", "en-US": "Block Breeze" },
   "description": {
     "zh-CN": "给自己一小段放松时间。拖放方块、消除行列，享受没有倒计时的离线益智游戏。支持连击、撤销和自动续局。",

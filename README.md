@@ -52,14 +52,14 @@ npm run build
 npm run package:unsigned
 ```
 
-产物为 `release/block-breeze-1.0.0-unsigned.zip`，包含清单、完整性哈希和可运行资源。它会明确标记为未签名，用户确认后安装。GitHub 直接下载的源码 ZIP 也能使用，不要求执行这一步。每次打包使用新的输出目录，例如 `npm.cmd run package:unsigned -- --out release-unsigned`，避免覆盖已有发布产物。
+产物为 `release/block-breeze-<版本>-unsigned.zip`，包含清单、完整性哈希和可运行资源。它会明确标记为未签名，用户确认后安装。GitHub 直接下载的源码 ZIP 也能使用，不要求执行这一步。每次打包使用新的输出目录，例如 `npm.cmd run package:unsigned -- --out release-unsigned`，避免覆盖已有发布产物。
 
 如需签名发布，首次为这个发布者创建一把 **Ed25519** 私钥，保存在仓库外。PowerShell 示例：
 
 ```powershell
 npm.cmd run keygen -- --out "$env:USERPROFILE\.lanmind\plugin-keys\block-breeze.pem"
 npm.cmd run package -- --key "$env:USERPROFILE\.lanmind\plugin-keys\block-breeze.pem"
-npm.cmd run verify -- --input release/block-breeze-1.0.0.lmpk
+npm.cmd run verify -- --input release/block-breeze-1.0.1.lmpk
 ```
 
 `release/` 中生成：

@@ -184,3 +184,69 @@ h1 { font-size: clamp(36px, 4.3vw, 51px); line-height: 1.5; font-weight: 600; le
 @media (max-width: 760px) { .app { padding: 0 22px; } .header { padding: 19px 0; } .layout { display: block; max-width: 420px; padding: 24px 0 22px; margin: 0 auto; } .intro { padding: 0; } .eyebrow, .intro-copy, .no-timer, .little-scene, .milestone { display: none; } h1 { font-size: 19px; font-weight: 500; letter-spacing: .8px; margin: 0 0 23px; text-align: center; } h1 br { display: none; } .offline { display: none; } .brand-tagline { font-size: 9px; } .header-actions { gap: 4px; } .game-heading { margin-bottom: 17px; } .scores { padding-bottom: 17px; } .footer { margin-top: auto; } .board { gap: 4px; padding: 11px; } }
 @media (max-width: 380px) { .app { padding: 0 14px; } .brand-name { font-size: 16px; } .brand { gap: 9px; } .brand img { width: 33px; height: 33px; } .icon-button { width: 28px; height: 30px; } .tray-subtitle { font-size: 8px; } .tray { gap: 8px; } .game-over { padding: 14px; } .game-over-card { padding: 14px; } .over-leaf { font-size: 22px; } .game-over h3 { font-size: 14px; } #final-score { font-size: 30px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+
+:root[data-glass-effect] {
+  --glass-panel: rgba(250, 255, 245, 0.62);
+  --glass-rim: rgba(255, 255, 255, 0.88);
+  --glass-edge: rgba(79, 124, 109, 0.26);
+  --glass-sheen: linear-gradient(151deg, rgba(255, 255, 255, 0.68), transparent 64%);
+  --glass-backdrop: radial-gradient(ellipse at 74% 4%, #a9d8c1aa, transparent 57%), radial-gradient(ellipse at 6% 91%, #ddd4afba, transparent 55%);
+}
+
+:root[data-glass-effect][data-theme="dark"] {
+  --glass-panel: rgba(24, 43, 37, 0.68);
+  --glass-rim: rgba(227, 255, 239, 0.31);
+  --glass-edge: rgba(197, 239, 204, 0.24);
+  --glass-sheen: linear-gradient(151deg, rgba(216, 255, 229, 0.16), transparent 60%);
+  --glass-backdrop: radial-gradient(ellipse at 74% 4%, #29796588, transparent 58%), radial-gradient(ellipse at 6% 91%, #635a328d, transparent 53%);
+}
+
+:root[data-glass-effect] body { background-image: var(--glass-backdrop); }
+
+:root[data-glass-effect] :is(.header, .footer, .scores, .milestone, .dialog, .game-over-card, .keyboard-hint, .toast) {
+  background-color: var(--glass-panel);
+  background-image: var(--glass-sheen);
+  border-color: var(--glass-edge);
+  box-shadow: inset 0 1px 0 var(--glass-rim), var(--shadow);
+}
+
+:root[data-glass-effect] :is(.dialog, .game-over-card, .toast, .milestone) {
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+}
+
+:root[data-glass-effect] .scores { border-radius: 14px; }
+:root[data-glass-effect] .toast { color: var(--ink); }
+:root[data-glass-effect] .board { background-image: linear-gradient(160deg, #abcfd340, transparent 62%); }
+:root[data-glass-effect] .cell { background-image: linear-gradient(155deg, #f1ffff16, transparent 64%); }
+
+:root[data-glass-effect] :is(button:not(.cell), .brand) {
+  background-image: var(--glass-sheen);
+  box-shadow: inset 0 0 0 1px var(--glass-edge), inset 0 1px 0 var(--glass-rim);
+}
+
+:root[data-glass-effect] .brand { border-radius: 9px; }
+:root[data-glass-effect] .piece-button.selected { box-shadow: inset 0 0 0 1px var(--green), 0 0 14px var(--glass-edge); }
+
+@keyframes breeze-glass-rise {
+  0% { opacity: 0.3; transform: translateY(10px) scale(0.94); }
+  66% { opacity: 1; transform: translateY(-2px) scale(1.01); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-glass-effect] :is(.dialog[open], .game-over:not([hidden]) .game-over-card) { animation: breeze-glass-rise 330ms ease-out; }
+  :root[data-glass-effect] :is(button:not(.cell), .brand) {
+    transition: background-color 150ms ease, box-shadow 200ms ease, scale 230ms cubic-bezier(.2, 1.5, .4, 1);
+  }
+  :root[data-glass-effect] :is(button:not(.cell, :disabled), .brand):active { scale: 0.94; }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  :root[data-glass-effect], :root[data-glass-effect][data-theme] {
+    --glass-panel: var(--surface);
+    --glass-backdrop: none;
+    --glass-sheen: none;
+  }
+  :root[data-glass-effect] :is(.dialog, .game-over-card, .toast, .milestone) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}

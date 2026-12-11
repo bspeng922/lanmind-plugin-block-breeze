@@ -51,7 +51,10 @@ function applyTheme() {
 
 function applyLanguage(context) {
   setLocale(context?.locale ?? 'zh-CN');
-  if (context?.theme) hostTheme = context.theme.id === 'dark' ? 'dark' : 'light';
+  if (context?.theme) {
+    hostTheme = context.theme.id === 'dark' ? 'dark' : 'light';
+    document.documentElement.toggleAttribute('data-glass-effect', context.theme.glassEffect === true);
+  }
   document.documentElement.lang = getLocale();
   document.title = `${t('name')} · Block Breeze`;
   document.querySelectorAll('[data-i18n]').forEach(element => { element.textContent = t(element.dataset.i18n); });
