@@ -203,30 +203,31 @@ h1 { font-size: clamp(36px, 4.3vw, 51px); line-height: 1.5; font-weight: 600; le
 
 :root[data-glass-effect] body { background-image: var(--glass-backdrop); }
 
-:root[data-glass-effect] :is(.header, .footer, .scores, .milestone, .dialog, .game-over-card, .keyboard-hint, .toast) {
+:root[data-glass-effect] :is(.header, .footer) { border-color: transparent; }
+
+:root[data-glass-effect] :is(.scores, .milestone, .dialog, .game-over-card, .keyboard-hint, .toast) {
   background-color: var(--glass-panel);
   background-image: var(--glass-sheen);
-  border-color: var(--glass-edge);
-  box-shadow: inset 0 1px 0 var(--glass-rim), var(--shadow);
+  border-color: transparent;
 }
 
-:root[data-glass-effect] :is(.dialog, .game-over-card, .toast, .milestone) {
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  backdrop-filter: blur(16px) saturate(150%);
+:root[data-glass-effect] :is(.dialog, .game-over-card, .toast) {
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
+  box-shadow: inset 0 1px 0 var(--glass-rim), var(--shadow);
 }
 
 :root[data-glass-effect] .scores { border-radius: 14px; }
 :root[data-glass-effect] .toast { color: var(--ink); }
 :root[data-glass-effect] .board { background-image: linear-gradient(160deg, #abcfd340, transparent 62%); }
-:root[data-glass-effect] .cell { background-image: linear-gradient(155deg, #f1ffff16, transparent 64%); }
 
-:root[data-glass-effect] :is(button:not(.cell), .brand) {
-  background-image: var(--glass-sheen);
-  box-shadow: inset 0 0 0 1px var(--glass-edge), inset 0 1px 0 var(--glass-rim);
+:root[data-glass-effect] .icon-button {
+  border-color: transparent;
+  box-shadow: none;
 }
 
-:root[data-glass-effect] .brand { border-radius: 9px; }
-:root[data-glass-effect] .piece-button.selected { box-shadow: inset 0 0 0 1px var(--green), 0 0 14px var(--glass-edge); }
+:root[data-glass-effect] :is(button:not(.cell, :disabled), .brand):hover { background-image: var(--glass-sheen); }
+:root[data-glass-effect] .piece-button.selected { box-shadow: 0 0 10px var(--glass-edge); }
 
 @keyframes breeze-glass-rise {
   0% { opacity: 0.3; transform: translateY(10px) scale(0.94); }
@@ -237,7 +238,7 @@ h1 { font-size: clamp(36px, 4.3vw, 51px); line-height: 1.5; font-weight: 600; le
 @media (prefers-reduced-motion: no-preference) {
   :root[data-glass-effect] :is(.dialog[open], .game-over:not([hidden]) .game-over-card) { animation: breeze-glass-rise 330ms ease-out; }
   :root[data-glass-effect] :is(button:not(.cell), .brand) {
-    transition: background-color 150ms ease, box-shadow 200ms ease, scale 230ms cubic-bezier(.2, 1.5, .4, 1);
+    transition: background-color 150ms ease, scale 230ms cubic-bezier(.2, 1.5, .4, 1);
   }
   :root[data-glass-effect] :is(button:not(.cell, :disabled), .brand):active { scale: 0.94; }
 }
@@ -248,5 +249,5 @@ h1 { font-size: clamp(36px, 4.3vw, 51px); line-height: 1.5; font-weight: 600; le
     --glass-backdrop: none;
     --glass-sheen: none;
   }
-  :root[data-glass-effect] :is(.dialog, .game-over-card, .toast, .milestone) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :root[data-glass-effect] :is(.dialog, .game-over-card, .toast) { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
